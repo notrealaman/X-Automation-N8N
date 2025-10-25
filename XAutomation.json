@@ -1,0 +1,357 @@
+{
+  "name": "XAutomation",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a concise Twitter post (under 280 characters) about {{ $json.Topic }} .\n\nMake it catchy, natural, and conversational.\n\nAvoid hashtags unless they add real value.\n\nUse one line break for flow if it fits.\n\nKeep it human, not promotional or robotic.\n\nFocus on sparking curiosity or emotion."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -48
+      ],
+      "id": "b7946f36-87fa-4f0e-af87-5deebe180558",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BK5OC2naRs5Z5EYH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.0-flash-preview-image-generation",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.0-flash-preview-image-generation"
+        },
+        "prompt": "=Create a visually appealing image that represents the topic “{{ $('Google Sheets Trigger').item.json.Topic }}”.\n\nStyle: clean, modern, and eye-catching — optimized for a Twitter post (16:9 aspect ratio).\n\nAvoid text, logos, or watermarks.\n\nFocus on clear composition and storytelling through visuals.\n\nUse lighting and color tones that match the mood of the topic.\n\nMake it scroll-stopping and shareable. ",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        544,
+        112
+      ],
+      "id": "17bd47e3-bf3d-4d7b-b8f2-8ae7181b3e0f",
+      "name": "Generate an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BK5OC2naRs5Z5EYH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "text": "={{ $('Message a model').item.json.content.parts[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        752,
+        112
+      ],
+      "id": "edfae3cf-9825-4c70-9450-01555d1c9191",
+      "name": "Create Tweet",
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "PKn5RqzqEzBx98LU",
+          "name": "X account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Generate one unique and engaging content topic idea related to coding tips, tech updates, or tech news that would perform well on Twitter.\n\nKeep it under 12 words.\n\nMake it specific, relevant, and interesting enough to inspire a short tweet.\n\nAvoid generic or overused topics.\n\nReturn only the topic text, no explanations."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        240
+      ],
+      "id": "7575e8c9-6882-44b3-a364-9ebd99c1a66b",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BK5OC2naRs5Z5EYH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -368,
+        208
+      ],
+      "id": "7226f940-36f0-4eb3-9ac6-59f8ddb1dd01",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mu7LNOjsIquIMdVc7yqrXZMmLnPIBkG1HeaYaoUSJCU",
+          "mode": "list",
+          "cachedResultName": "Twitter Agent AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mu7LNOjsIquIMdVc7yqrXZMmLnPIBkG1HeaYaoUSJCU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mu7LNOjsIquIMdVc7yqrXZMmLnPIBkG1HeaYaoUSJCU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $json.content.parts[0].text }}",
+            "Publish Date": "={{ DateTime.local() }}",
+            "Status": "Done"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Publish Date",
+              "displayName": "Publish Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        272
+      ],
+      "id": "5dc3c91e-7532-45e3-9c32-1e64b383c4de",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "isHlWuR9C1RSik1v",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1mu7LNOjsIquIMdVc7yqrXZMmLnPIBkG1HeaYaoUSJCU",
+          "mode": "list",
+          "cachedResultName": "Twitter Agent AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mu7LNOjsIquIMdVc7yqrXZMmLnPIBkG1HeaYaoUSJCU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mu7LNOjsIquIMdVc7yqrXZMmLnPIBkG1HeaYaoUSJCU/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "45fcb89d-1934-4be3-9c6d-743640c2e1bb",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "9M5TeyhwtGO2P7jG",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Message a model": [
+      {
+        "json": {
+          "content": {
+            "parts": [
+              {
+                "text": "Thinking of coding? C might be your secret weapon.\n\nIt's tough, but learning C unpacks *how* computers truly work – a rock-solid foundation that makes every future language feel intuitive. Get ready to build deep understanding!"
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      }
+    ],
+    "Message a model1": [
+      {
+        "json": {
+          "content": {
+            "parts": [
+              {
+                "text": "Quantum computing: Hype vs. emerging developer reality."
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Create Tweet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Tweet": {
+      "main": [
+        []
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "aa146233-f0e2-40f5-854d-c6d4897ab3be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "38583251dfbf94974be57a309884f761fad1c431dbd32487595915339f2d88d6"
+  },
+  "id": "H01RQzUnUSpWSg3z",
+  "tags": []
+}
