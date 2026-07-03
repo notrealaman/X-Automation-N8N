@@ -33,6 +33,49 @@ It allows you to schedule posts, manage captions dynamically, and upload media f
 
 ---
 
+## 🔌 Optional Xquik Node
+Add Xquik when you want one X/Twitter API source for content research or
+posting, while keeping this workflow's existing schedule, captions, media, and
+notifications.
+
+### Source Context Before Posting
+Place an HTTP Request node before the caption-formatting step:
+
+| Field | Value |
+|-------|-------|
+| **Method** | `GET` |
+| **URL** | `https://xquik.com/api/v1/x/tweets/search` |
+| **Header** | `X-API-Key: {{$env.XQUIK_API_KEY}}` |
+| **Query `q`** | `{{$json.captionTopic || $json.caption || $json.keyword}}` |
+| **Query `limit`** | `10` |
+
+Use the returned tweet text, author, URL, and date as source material for the
+caption node. Store `XQUIK_API_KEY` in n8n credentials or environment variables,
+not inside the workflow JSON.
+
+### Optional Post Node
+If you want Xquik to handle the final X post, add a reviewed HTTP Request node
+after media and caption validation:
+
+```json
+{
+  "method": "POST",
+  "url": "https://xquik.com/api/v1/x/tweets",
+  "headers": {
+    "X-API-Key": "{{$env.XQUIK_API_KEY}}"
+  },
+  "body": {
+    "account": "@your_account",
+    "text": "{{$json.caption}}"
+  }
+}
+```
+
+Keep a manual approval or test-account gate before this node so generated posts
+are reviewed before publishing.
+
+---
+
 ## 💡 Use Case
 This workflow is ideal for **social media agencies**, **content creators**, and **brands** who want to automate X posting.  
 It ensures consistent, high-quality output with zero manual intervention — perfect for maintaining daily or weekly content calendars.
